@@ -748,17 +748,8 @@ footer {
   position:absolute;display:block;max-width:none;width:155.78%;height:auto;left:-29.19%;top:-500%;mix-blend-mode:screen;
 }
 footer .brand-lockup { width:clamp(136px,15vw,184px); }
-.wz-grid-shape { grid-template-columns:repeat(2,minmax(0,1fr)); }
-.wz-grid-shape .wz-card {
-  min-width:0;gap:8px;padding:12px;border-color:#528d80;border-radius:14px;background:#0d1512;
-  color:var(--fg);text-align:center;align-items:stretch;font-size:clamp(15px,2.4vw,20px);
-}
-.wz-grid-shape .wz-card:hover,.wz-grid-shape .wz-card.sel {
-  border-color:#a2e2cf;background:#15251e;transform:none;
-}
-.wz-grid-shape .wz-card:focus-visible { outline:2px solid #a2e2cf;outline-offset:3px; }
 .wz-plan {
-  display:block;width:100%;aspect-ratio:8/5;border-radius:7px;
+  display:block;width:min(128px,88%);aspect-ratio:8/5;border-radius:7px;
   background:#0b100e url('kuhnitoria/layouts-top.webp') no-repeat;
   background-size:295.385% 315.077%;
   background-position:var(--plan-x) var(--plan-y);
@@ -772,10 +763,6 @@ footer .brand-lockup { width:clamp(136px,15vw,184px); }
   #calc-modal .quiz-title-row{display:grid;justify-items:start;gap:8px;padding-right:42px}
 }
 #calc-modal .quiz-step-count{color:#a5cdbe;white-space:nowrap}
-@media(max-width:540px){
-  .wz-grid-shape { gap:8px; }
-  .wz-grid-shape .wz-card { padding:8px;gap:5px;border-radius:12px; }
-}
 </style>
 <link rel="stylesheet" href="kuhnitoria/kuhnitoria-u.css">
 </head><body id="top">
@@ -2059,19 +2046,18 @@ function renderWizardStep() {
   updateQuizProgress(currentQuestionIndex);
   const q = quizQuestions[currentQuestionIndex];
   const isShape = q.key === 'shape';
-  body.innerHTML = `<div class="wz-q">${q.title}</div><div class="wz-grid${isShape ? ' wz-grid-shape' : ''}" id="wz-grid"></div>`;
+  body.innerHTML = `<div class="wz-q">${q.title}</div><div class="wz-grid" id="wz-grid"></div>`;
   const grid = document.getElementById('wz-grid');
   const isHw = q.key === 'hardware';
   q.options.forEach((opt, i) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'wz-card' + (isHw ? ' wz-card-hw' : '') + (quizAnswers[q.key] === opt.text ? ' sel' : '');
-    if (isShape) {
-      const [label, plan] = shapeCards[i];
-      b.innerHTML = `<span>${label}</span><span class="wz-plan wz-plan-${plan}" aria-hidden="true"></span>`;
-    } else {
-      b.innerHTML = `<span class="ic">${wzSvg((WZ_ICONS[q.key] || [])[i] || '')}</span>${renderCardLabel(q.key, opt.text)}`;
-    }
+    const icon = isShape
+      ? `<span class="wz-plan wz-plan-${shapeCards[i][1]}" aria-hidden="true"></span>`
+      : wzSvg((WZ_ICONS[q.key] || [])[i] || '');
+    const label = isShape ? shapeCards[i][0] : opt.text;
+    b.innerHTML = `<span class="ic">${icon}</span>${renderCardLabel(q.key, label)}`;
     b.onclick = () => selectQuizOption(q.key, opt.text, b);
     grid.appendChild(b);
   });
