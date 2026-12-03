@@ -1018,9 +1018,11 @@ const CONSULT_TXT=['Обсуждаем ваши пожелания, стиль �
 const STOP1=[3.1], STOP2=[7,8.8,10.6,12.7,14.2,15.70];
 // Веса этапов совпадают с длиной прокрутки сцены за вычетом высоты кадра.
 const MOBILE_MQ = window.matchMedia('(max-width: 768px), (hover: none) and (pointer: coarse)');
-const STEP_W_DESK = [100,100,100,100,100,100,100];
-const STEP_W_MOB = [100,100,100,100,100,100,100];
-let IS_MOBILE = MOBILE_MQ.matches, STEP_W = IS_MOBILE ? STEP_W_MOB : STEP_W_DESK;
+// Первые три этапа делят один отрезок прокрутки пропорционально времени ролика.
+const introEnds = [STOP1[0], ...STOP2.slice(0, 2)];
+const introWeights = introEnds.map((end, i) => (end - (introEnds[i - 1] ?? 0)) * 300 / introEnds[2]);
+const STEP_W = [...introWeights, 100, 100, 100, 100];
+let IS_MOBILE = MOBILE_MQ.matches;
 let SEEK_EPS = IS_MOBILE ? 0.011 : 0.008;
 const epsFor = v => (v === V1 ? (IS_MOBILE ? 0.011 : 0.008) : (IS_MOBILE ? 0.022 : 0.01));
 const minGapFor = v => (v === V1 ? 14 : 28);
@@ -1028,19 +1030,18 @@ let STEPS = [];
 let renderPlatformReady = false;
 function syncResponsiveMode() {
   IS_MOBILE = MOBILE_MQ.matches;
-  STEP_W = IS_MOBILE ? STEP_W_MOB : STEP_W_DESK;
   SEEK_EPS = IS_MOBILE ? 0.011 : 0.008;
   const totalW = STEP_W.reduce((a, b) => a + b, 0);
   STEPS = [];
   let acc = 0;
   STOP1.forEach((t, i) => {
     const w = STEP_W[i] / totalW;
-    STEPS.push({ v: 1, t0: i ? STOP1[i - 1] : 0, t1: t, st: 0, sub: i, p0: acc, p1: acc + w, hold: .02 });
+    STEPS.push({ v: 1, t0: i ? STOP1[i - 1] : 0, t1: t, st: 0, sub: i, p0: acc, p1: acc + w, hold: 0 });
     acc += w;
   });
   STOP2.forEach((t, i) => {
     const w = STEP_W[STOP1.length + i] / totalW;
-    STEPS.push({ v: 2, t0: i ? STOP2[i - 1] : STOP1[0], t1: t, st: i + 1, sub: -1, p0: acc, p1: acc + w, hold: .06 });
+    STEPS.push({ v: 2, t0: i ? STOP2[i - 1] : STOP1[0], t1: t, st: i + 1, sub: -1, p0: acc, p1: acc + w, hold: i < 2 ? 0 : .06 });
     acc += w;
   });
   if (renderPlatformReady) syncRenderPlatform();
