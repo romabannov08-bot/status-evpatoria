@@ -1174,7 +1174,41 @@ function loadStage2Video(){
 
 // ===== MOBILE ZERO-LATENCY WEBP SPRITE ATLAS ENGINE =====
 const MOB_CVS = document.getElementById('mob-cvs');
-const MOB_CTX = MOB_CVS ? MOB_CVS.getContext('2d', { alpha: false }) : null;
+let fullVideoExperiment = new URLSearchParams(location.search).get('video') === 'full';
+let MOB_CTX = MOB_CVS && !fullVideoExperiment ? MOB_CVS.getContext('2d', { alpha: false }) : null;
+
+async function preloadFullHeroVideo() {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 45000);
+  let videoUrl;
+
+  function useOriginalRenderer() {
+    if (!fullVideoExperiment) return;
+    fullVideoExperiment = false;
+    V1.removeEventListener('error', useOriginalRenderer);
+    V1.removeAttribute('src');
+    V1.load();
+    if (videoUrl) URL.revokeObjectURL(videoUrl);
+    MOB_CTX = MOB_CVS ? MOB_CVS.getContext('2d', { alpha: false }) : null;
+    if (MOB_CTX) syncRenderPlatform();
+    else startDesktopVideos();
+  }
+
+  try {
+    const source = new URL(V1.dataset.src, document.baseURI);
+    const response = await fetch(source, { signal: controller.signal, cache: 'force-cache' });
+    if (!response.ok || response.status === 206) throw new Error('Full video unavailable');
+    const blob = await response.blob();
+    if (!blob.size) throw new Error('Empty video');
+    videoUrl = URL.createObjectURL(blob);
+    V1.addEventListener('error', useOriginalRenderer, { once: true });
+    attachOptimizedVideo(V1, videoUrl);
+  } catch (_) {
+    useOriginalRenderer();
+  } finally {
+    clearTimeout(timeout);
+  }
+}
 const MOB_ATLAS_SHA = '2ddd3fec0864576ddbd305ac405a2a14a3ed70a4';
 const MOB_ATLAS_CDN = IS_MOBILE ? 'video/1117-mobile/' : 'video/1117-desktop/';
 const MOB_ATLAS_CACHE = IS_MOBILE ? 'status-1117-mobile' : 'status-1117-desktop';
@@ -1526,7 +1560,9 @@ function tick(now){
   }
   const i=stepAt(cur),s=STEPS[i],h=s.hold??HOLD,u=Math.min(1,Math.max(0,(cur-s.p0)/(s.p1-s.p0))),k=Math.min(1,u/(1-h));
   const time=s.t0+(s.t1-s.t0)*k;
-  if (MOB_CTX) {
+  if (fullVideoExperiment) {
+    if (V1.readyState >= 2) seek(V1, time);
+  } else if (MOB_CTX) {
     mobRenderAtTime(s.v, time);
   } else {
     if(s.v===1){if(activeV!==1){V2.style.opacity=0;activeV=1}seek(V1,time)}
@@ -1712,7 +1748,9 @@ function startDesktopVideos(onPct, onReady){
       setTimeout(() => { if(ld && ld.parentNode) ld.parentNode.removeChild(ld); }, 400);
     }
   }
-  if (MOB_CTX) {
+  if (fullVideoExperiment) {
+    preloadFullHeroVideo();
+  } else if (MOB_CTX) {
     if (V1) V1.preload = 'none';
     if (V2) V2.preload = 'none';
     syncRenderPlatform();
