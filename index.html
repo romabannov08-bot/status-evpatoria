@@ -336,7 +336,10 @@ footer{padding:28px clamp(20px,5vw,72px) calc(28px + env(safe-area-inset-bottom,
 .gl-modal { position: fixed; inset: 0; z-index: 100; background: rgba(5,7,6,.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); display: none; flex-direction: column; justify-content: center; align-items: center; padding: 20px; }
 .gl-modal.open { display: flex; }
 .gl-box { position: relative; max-width: 1000px; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 14px; }
-.gl-img-wrap { position: relative; width: 100%; max-height: 70vh; display: flex; justify-content: center; align-items: center; }
+@media (pointer: coarse) {
+  .gl-modal { backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+.gl-img-wrap { touch-action: pan-y pinch-zoom; position: relative; width: 100%; max-height: 70vh; display: flex; justify-content: center; align-items: center; }
 .gl-img { max-width: 100%; max-height: 70vh; border-radius: 16px; object-fit: contain; box-shadow: 0 20px 60px rgba(0,0,0,.8); }
 .gl-nav-btn { position: absolute; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%; background: rgba(15,20,18,.8); border: 1.5px solid var(--ac); color: #fff; font-size: 22px; display: grid; place-items: center; cursor: pointer; transition: all .2s; }
 .gl-nav-btn:hover { background: var(--ac); }
@@ -904,7 +907,7 @@ footer {
     </div>
     <div class="gl-img-wrap">
       <button type="button" class="gl-nav-btn gl-prev" onclick="changeGalleryAngle(-1)">‹</button>
-      <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" id="gl-main-img" class="gl-img">
+      <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" id="gl-main-img" class="gl-img" decoding="async">
       <button type="button" class="gl-nav-btn gl-next" onclick="changeGalleryAngle(1)">›</button>
     </div>
     <div class="gl-thumbs" id="gl-thumbs"></div>
@@ -997,9 +1000,24 @@ const dur=v=>Math.max(0.1,(v.duration||10)-0.05);
 const stickEl = sc ? sc.querySelector('.stick') : null;
 const heroScrollRange = () => Math.max(1, sc.offsetHeight - ((stickEl && stickEl.offsetHeight) || innerHeight));
 
+let heroTop = 0, heroRange = 1, heroGeometryDirty = true;
+const invalidateHeroGeometry = () => { heroGeometryDirty = true; };
+window.addEventListener('resize', invalidateHeroGeometry, { passive: true });
+if ('ResizeObserver' in window) {
+  const heroLayoutObserver = new ResizeObserver(invalidateHeroGeometry);
+  heroLayoutObserver.observe(document.body);
+  heroLayoutObserver.observe(sc);
+  if (stickEl) heroLayoutObserver.observe(stickEl);
+}
+
 function updateTarget(){
-  const r=sc.getBoundingClientRect(), m=heroScrollRange();
-  tg=Math.min(1,Math.max(0,-r.top/m));
+  const y = window.scrollY;
+  if (heroGeometryDirty) {
+    heroTop = y + sc.getBoundingClientRect().top;
+    heroRange = heroScrollRange();
+    heroGeometryDirty = false;
+  }
+  tg = Math.min(1, Math.max(0, (y - heroTop) / heroRange));
 }
 
 function showStage(s,sub){
@@ -1197,7 +1215,7 @@ let mobFirstCb = null;
 let mobActiveFetch = 0;
 let mobActiveDecode = 0;
 let mobCvsW = 0, mobCvsH = 0;
-let mobLastDrawnSheet = -1, mobLastDrawnLocal = -1, mobRedrawNow = false;
+let mobLastDrawnBitmap = null, mobLastDrawnLocal = -1, mobRedrawNow = false;
 let deskVideosStarted = false;
 
 window.__mobStats = {
@@ -1219,8 +1237,9 @@ function resizeMobCanvas() {
   if (!MOB_CVS || !MOB_CTX) return;
   const rect = (stickEl || MOB_CVS).getBoundingClientRect();
   const dpr = Math.min(2, window.devicePixelRatio || 1);
-  const w = Math.max(1, Math.round(rect.width * dpr));
-  const h = Math.max(1, Math.round(rect.height * dpr));
+  const scale = IS_MOBILE ? Math.min(1, MOB_TILE_W / (rect.width * dpr), MOB_TILE_H / (rect.height * dpr)) : 1;
+  const w = Math.max(1, Math.round(rect.width * dpr * scale));
+  const h = Math.max(1, Math.round(rect.height * dpr * scale));
   if (w !== mobCvsW || h !== mobCvsH) {
     MOB_CVS.width = w;
     MOB_CVS.height = h;
@@ -1260,7 +1279,7 @@ function evictMobBitmap(keepIdx) {
     let farKey = -1, farDist = -1;
     for (const k of mobDecoded.keys()) {
       if (k === keepIdx) continue;
-      const d = Math.abs(k - mobFocusSheet) + (k === mobLastDrawnSheet ? -0.5 : 0);
+      const d = Math.abs(k - mobFocusSheet) + (mobDecoded.get(k) === mobLastDrawnBitmap ? -0.5 : 0);
       if (d > farDist) { farDist = d; farKey = k; }
     }
     if (farKey < 0) break;
@@ -1278,7 +1297,6 @@ function storeDecodedMobSheet(idx, bmp) {
   }
   evictMobBitmap(idx);
   mobDecoded.set(idx, bmp);
-  mobRedrawNow = true;
 }
 
 async function fetchMobSheetBlob(idx, signal) {
@@ -1443,10 +1461,6 @@ function drawMobAtlasFrame(stage, time) {
     mobPumpQueue();
   }
 
-  if (!mobRedrawNow && sheetIdx === mobLastDrawnSheet && localIdx === mobLastDrawnLocal && window.__mobStats.draws > 0) {
-    return;
-  }
-
   let bmp = mobDecoded.get(sheetIdx), drawIdx = localIdx;
   if (!bmp) {
     window.__mobStats.misses++;
@@ -1460,13 +1474,15 @@ function drawMobAtlasFrame(stage, time) {
     drawIdx = nearest < sheetIdx ? MOB_PER_SHEET - 1 : 0;
   }
 
+  if (!mobRedrawNow && bmp === mobLastDrawnBitmap && drawIdx === mobLastDrawnLocal) return;
+
   const t0 = performance.now();
   const col = drawIdx % MOB_COLS, row = Math.floor(drawIdx / MOB_COLS);
   drawMobCoverSource(bmp, col * MOB_TILE_W, row * MOB_TILE_H, MOB_TILE_W, MOB_TILE_H);
   const drawMs = performance.now() - t0;
 
-  mobLastDrawnSheet = bmp === mobDecoded.get(sheetIdx) ? sheetIdx : -1;
-  mobLastDrawnLocal = localIdx;
+  mobLastDrawnBitmap = bmp;
+  mobLastDrawnLocal = drawIdx;
   mobRedrawNow = false;
   const st = window.__mobStats;
   st.draws++;
@@ -1513,7 +1529,7 @@ function tick(now){
     // На тачскринах браузер уже даёт плавный скролл и инерцию свайпа:
     // привязаны 1:1 к пальцу без резиновой задержки.
     smoothTg = tg;
-    cur += (tg-cur)*(1-Math.exp(-dt*16));
+    cur = tg;
   } else {
     // На ПК — двухступенчатая плавная инерция (сглаживает дискретные щелчки колеса мыши).
     const bigJump = Math.abs(tg - cur) > 0.45;
@@ -1527,7 +1543,7 @@ function tick(now){
   const i=stepAt(cur),s=STEPS[i],h=s.hold??HOLD,u=Math.min(1,Math.max(0,(cur-s.p0)/(s.p1-s.p0))),k=Math.min(1,u/(1-h));
   const time=s.t0+(s.t1-s.t0)*k;
   if (MOB_CTX) {
-    mobRenderAtTime(s.v, time);
+    if (!mobFirstPainted || tg < 1) mobRenderAtTime(s.v, time);
   } else {
     if(s.v===1){if(activeV!==1){V2.style.opacity=0;activeV=1}seek(V1,time)}
     else{
@@ -1540,7 +1556,10 @@ function tick(now){
     }
   }
   showStage(s.st,s.sub);
-  if(hintEl)hintEl.style.opacity=cur>.01?0:1;
+  if (hintEl) {
+    const opacity = cur > .01 ? '0' : '1';
+    if (hintEl.style.opacity !== opacity) hintEl.style.opacity = opacity;
+  }
   requestAnimationFrame(tick);
 }
 
@@ -3029,19 +3048,22 @@ function closeGallery() {
 function changeGalleryAngle(dir) {
   if (!curProj || !curProj.angles.length) return;
   curAngleIdx = (curAngleIdx + dir + curProj.angles.length) % curProj.angles.length;
-  updateGalleryUI();
+  showGalleryAngle();
 }
 function setGalleryAngle(idx) {
   if (!curProj || !curProj.angles.length) return;
   curAngleIdx = Math.max(0, Math.min(curProj.angles.length - 1, idx));
-  updateGalleryUI();
+  showGalleryAngle();
 }
-function updateGalleryUI() {
-  if (!curProj) return;
-  syncProjectCount(curProj);
-  if (curAngleIdx >= curProj.angles.length) curAngleIdx = Math.max(0, curProj.angles.length - 1);
-  document.getElementById('gl-title').textContent = curProj.title;
-  document.getElementById('gl-desc').textContent = curProj.desc;
+function showGalleryAngle() {
+  updateGalleryPhoto();
+  const thumbs = document.getElementById('gl-thumbs');
+  thumbs.querySelector('.gl-thumb.active')?.classList.remove('active');
+  thumbs.children[curAngleIdx]?.classList.add('active');
+  if (window.__cmsUpdateGalleryToolbar) window.__cmsUpdateGalleryToolbar();
+}
+
+function updateGalleryPhoto() {
   document.getElementById('gl-counter').textContent = 'Ракурс ' + (curProj.angles.length ? (curAngleIdx + 1) : 0) + ' из ' + curProj.angles.length;
   document.getElementById('gl-main-img').src = curProj.angles[curAngleIdx] || '';
   if (curProj.angles.length > 1) {
@@ -3050,6 +3072,15 @@ function updateGalleryUI() {
     new Image().src = curProj.angles[nextIdx];
     new Image().src = curProj.angles[prevIdx];
   }
+}
+
+function updateGalleryUI() {
+  if (!curProj) return;
+  syncProjectCount(curProj);
+  if (curAngleIdx >= curProj.angles.length) curAngleIdx = Math.max(0, curProj.angles.length - 1);
+  document.getElementById('gl-title').textContent = curProj.title;
+  document.getElementById('gl-desc').textContent = curProj.desc;
+  updateGalleryPhoto();
   const isCms = window.__statusCmsActive === true;
   const thumbs = document.getElementById('gl-thumbs');
   thumbs.innerHTML = curProj.angles.map((a, i) => `
@@ -3086,27 +3117,26 @@ addEventListener('keydown', e => {
   }
 });
 
-// Touch swipe for gallery lightbox (instant response + multi-swipe acceleration)
-let touchStartX = 0, touchStartT = 0, glSwipeStreak = 0, glLastSwipeAt = 0, glLastSign = 0;
 const glWrap = document.querySelector('.gl-img-wrap');
 if (glWrap) {
-  glWrap.addEventListener('touchstart', e => {
-    touchStartX = e.touches[0].clientX;
-    touchStartT = performance.now();
+  let swipeStart = null;
+  glWrap.addEventListener('touchstart', event => {
+    swipeStart = null;
+    if (event.touches.length !== 1 || event.target.closest('button')) return;
+    const touch = event.touches[0];
+    swipeStart = { id: touch.identifier, x: touch.clientX, y: touch.clientY };
   }, { passive: true });
-  glWrap.addEventListener('touchend', e => {
-    const diff = e.changedTouches[0].clientX - touchStartX;
-    if (Math.abs(diff) > 28) {
-      const sign = diff > 0 ? -1 : 1;
-      const now = performance.now();
-      if (now - glLastSwipeAt < 500 && sign === glLastSign) {
-        glSwipeStreak++;
-      } else {
-        glSwipeStreak = 1;
-      }
-      glLastSwipeAt = now;
-      glLastSign = sign;
-      changeGalleryAngle(sign * Math.min(3, glSwipeStreak));
+  glWrap.addEventListener('touchcancel', () => { swipeStart = null; }, { passive: true });
+  glWrap.addEventListener('touchend', event => {
+    const start = swipeStart;
+    swipeStart = null;
+    if (!start || event.touches.length) return;
+    const touch = Array.from(event.changedTouches).find(item => item.identifier === start.id);
+    if (!touch) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) >= 28 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+      changeGalleryAngle(dx < 0 ? 1 : -1);
     }
   }, { passive: true });
 }
