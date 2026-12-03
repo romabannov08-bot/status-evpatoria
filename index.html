@@ -776,43 +776,6 @@ footer .brand-lockup { width:clamp(136px,15vw,184px); }
   .wz-grid-shape { gap:8px; }
   .wz-grid-shape .wz-card { padding:8px;gap:5px;border-radius:12px; }
 }
-.wz-sizing {
-  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start;
-}
-.wz-sizing-preview {
-  min-width:0;padding:12px;border:1px solid #528d80;border-radius:14px;background:#0d1512;
-}
-.wz-sizing-preview strong{display:block;margin-bottom:8px;color:var(--fg)}
-.wz-sizing-figure{position:relative}
-.wz-sizing-island{
-  position:absolute;bottom:15%;left:18%;transform:translateX(-50%);
-  color:#e4ffef;background:#203d32;border-radius:4px;padding:2px 5px;
-  font:700 .6875rem Inter,sans-serif;
-}
-.wz-sizing-controls{min-width:0}
-.wz-sizing-hint,.wz-sizing-note{margin:0 0 10px;color:#b6c8c0;font-size:.875rem;line-height:1.45}
-.wz-sizing-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.wz-sizing-field{display:grid;min-width:0;gap:5px;grid-template-rows:1fr auto;font:600 .875rem Inter,sans-serif}
-.wz-sizing-field input{
-  width:100%;min-width:0;block-size:44px;padding:8px 10px;color:var(--fg);background:#0b1410;
-  border:1px solid #52786e;border-radius:9px;font:500 1rem Inter,sans-serif;
-}
-.wz-sizing-field input:focus-visible,.wz-size-skip:focus-visible{outline:2px solid #a2e2cf;outline-offset:2px}
-.wz-sizing-field input[aria-invalid="true"]{border-color:#ffae99}
-.wz-sizing-error{margin:10px 0 0;color:#ffb8a7;font-size:.875rem}
-.wz-sizing-result{
-  display:block;margin-top:12px;padding:10px 12px;border-radius:10px;
-  background:#182d25;color:#c9f3e3;font-size:.9375rem;font-weight:600;line-height:1.4;
-}
-.wz-sizing-note{margin:6px 0 0}
-.wz-size-skip{
-  min-height:44px;margin-top:7px;padding:5px 0;border:0;background:none;color:#b0d7c8;
-  text-align:left;text-decoration:underline;text-underline-offset:.2em;cursor:pointer;font:600 .875rem Inter,sans-serif;
-}
-@media(max-width:540px){
-  .wz-sizing{grid-template-columns:1fr;gap:12px}
-  .wz-sizing-preview{width:min(100%,236px);margin-inline:auto}
-}
 </style>
 <link rel="stylesheet" href="kuhnitoria/kuhnitoria-u.css">
 </head><body id="top">
@@ -1938,7 +1901,13 @@ const quizQuestions = [
   },
   {
     key: 'size',
-    title: 'Размеры планировки',
+    title: 'Какого ориентировочно размера ваша кухня?',
+    options: [
+      { text: 'Компактная (до 2.5 м)' },
+      { text: 'Стандартная (2.5 – 3.5 м)' },
+      { text: 'Просторная (более 3.5 м)' },
+      { text: 'Не знаю размеров (нужен бесплатный замер)' }
+    ]
   },
   {
     key: 'facades',
@@ -1998,6 +1967,13 @@ function wzSvg(inner) {
 const WZ_WALL = 'stroke-width="3.2" opacity=".45"';
 const WZ_SLAB = '<path d="M8 28l14-12h52l-14 12z"/><path d="M60 28l14-12v9l-14 12"/>';
 const WZ_ICONS = {
+  size: [
+    `<rect x="27" y="26" width="26" height="14" rx="2"/><path d="M40 26v14"/><path class="dr" d="M27 17h26M27 13v8M53 13v8"/><text x="40" y="11" text-anchor="middle">≤ 2,5 м</text><path d="M14 46h52" opacity=".35"/>`,
+    `<rect x="16" y="26" width="48" height="14" rx="2"/><path d="M32 26v14M48 26v14"/><path class="dr" d="M16 17h48M16 13v8M64 13v8"/><text x="40" y="11" text-anchor="middle">2,5–3,5 м</text><path d="M8 46h64" opacity=".35"/>`,
+    `<rect x="5" y="26" width="70" height="14" rx="2"/><path d="M22 26v14M39 26v14M56 26v14"/><path class="dr" d="M5 17h70M5 13v8M75 13v8"/><text x="40" y="11" text-anchor="middle">3,5 м +</text><path d="M3 46h74" opacity=".35"/>`,
+    // Рулетка
+    `<rect x="8" y="16" width="28" height="28" rx="7"/><circle cx="22" cy="30" r="6"/><rect class="f" x="19.5" y="27.5" width="5" height="5" rx="1"/><path d="M36 38h34"/><path d="M42 38v-4M48 38v-3M54 38v-4M60 38v-3M66 38v-4"/><path d="M70 34v8"/><text x="58" y="26" text-anchor="middle">?</text>`
+  ],
   facades: [
     // Плёнка — текстура
     `<rect x="26" y="5" width="28" height="46" rx="2"/><path d="M31 9c3 9-2 16 1 25s-1 11 0 13M38 9c2 10-2 18 1 28M45 9c-2 9 2 17-1 32M50 9c1 6-1 12 0 18"/><rect class="f" x="48" y="24" width="2.6" height="10" rx="1.3"/>`,
@@ -2072,113 +2048,9 @@ function renderCardLabel(qKey, text) {
 }
 
 const shapeCards = [
-  ['Прямая', 'straight', 1], ['Угловая', 'corner', 2],
-  ['П-образная', 'u', 3], ['С островом', 'island', 2]
+  ['Прямая', 'straight'], ['Угловая', 'corner'],
+  ['П-образная', 'u'], ['С островом', 'island']
 ];
-
-const layoutDimensions = [
-  { key: 'A', label: 'Сторона A' },
-  { key: 'B', label: 'Сторона B' },
-  { key: 'C', label: 'Сторона C' }
-];
-const islandDimensions = [
-  { key: 'D', label: 'Длина острова D' },
-  { key: 'E', label: 'Ширина острова E' }
-];
-const formatDimension = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 4 });
-let dimensionDraft = {};
-let wizardAdvanceTimer;
-
-function parseDimension(text) {
-  const clean = text.trim();
-  if (!/^\d{1,5}(?:[.,]\d{1,2})?$/.test(clean)) return null;
-  const number = Number(clean.replace(',', '.'));
-  return number > 0 ? number : null;
-}
-
-function renderLayoutSize(body) {
-  const index = quizQuestions[0].options.findIndex(option => option.text === quizAnswers.shape);
-  if (index < 0) { currentQuestionIndex = 0; renderWizardStep(); return; }
-  const [name, plan, sideCount] = shapeCards[index];
-  const walls = layoutDimensions.slice(0, sideCount);
-  const optional = plan === 'island' ? islandDimensions : [];
-  const fields = [...walls, ...optional];
-  body.innerHTML = `
-    <div class="wz-q">Размеры планировки</div>
-    <div class="wz-sizing">
-      <div class="wz-sizing-preview">
-        <strong>${name}</strong>
-        <div class="wz-sizing-figure" aria-hidden="true">
-          <span class="wz-plan wz-plan-${plan}"></span>
-          ${optional.length ? '<span class="wz-sizing-island">D × E</span>' : ''}
-        </div>
-      </div>
-      <div class="wz-sizing-controls">
-        <p id="wz-size-hint" class="wz-sizing-hint">Введите длины в сантиметрах.${optional.length ? ' Размеры острова можно оставить пустыми.' : ''}</p>
-        <div class="wz-sizing-fields">
-          ${fields.map(({key,label}) => `
-            <label class="wz-sizing-field">
-              ${label}, см
-              <input type="text" inputmode="decimal" maxlength="8" data-dimension="${key}" aria-describedby="wz-size-hint wz-size-error">
-            </label>`).join('')}
-        </div>
-        <p id="wz-size-error" class="wz-sizing-error" aria-live="polite" hidden></p>
-        <output class="wz-sizing-result" id="wz-size-result" aria-live="polite">Сумма длин вдоль стен появится здесь</output>
-        <p class="wz-sizing-note">Сумма длин вдоль стен предварительная. Стыки и зазоры мастер уточнит на замере.</p>
-        <button type="button" class="wz-size-skip">Размеры пока неизвестны</button>
-      </div>
-    </div>`;
-  const inputs = [...body.querySelectorAll('[data-dimension]')];
-  const output = body.querySelector('#wz-size-result');
-  const error = body.querySelector('#wz-size-error');
-  const next = document.getElementById('wz-next');
-
-  function updateDimensions() {
-    const values = new Map(inputs.map(input => [input.dataset.dimension, parseDimension(input.value)]));
-    const hasInvalidInput = inputs.some(input => input.value.trim() && values.get(input.dataset.dimension) === null);
-    inputs.forEach(input => {
-      input.setAttribute('aria-invalid', String(Boolean(input.value.trim()) && values.get(input.dataset.dimension) === null));
-    });
-    const hasIslandInput = inputs.some(input => optional.some(field => field.key === input.dataset.dimension) && input.value.trim());
-    const missingIsland = hasIslandInput && optional.some(({key}) => values.get(key) === null);
-    const message = hasInvalidInput ? 'Введите число больше нуля. Например, 240 или 240,5.'
-      : missingIsland ? 'Укажите длину и ширину острова.' : '';
-    error.hidden = !message;
-    error.textContent = message;
-    const completeWalls = walls.every(({key}) => values.get(key) !== null);
-    const wallLength = walls.reduce((sum, {key}) => sum + (values.get(key) ?? 0), 0);
-    const wallText = completeWalls ? 'Вдоль стен — ' + formatDimension.format(wallLength / 100) + ' м' : '';
-    const islandText = hasIslandInput && !missingIsland
-      ? 'Остров — ' + formatDimension.format(values.get('D')) + ' × ' + formatDimension.format(values.get('E')) + ' см'
-      : '';
-    output.textContent = wallText || islandText ? [wallText, islandText].filter(Boolean).join(' · ')
-      : 'Сумма длин вдоль стен появится здесь';
-    quizAnswers.size = completeWalls && !message
-      ? walls.map(({key}) => key + ' — ' + formatDimension.format(values.get(key)) + ' см').join(', ')
-        + ' · ' + wallText + (islandText ? ' · ' + islandText : '')
-      : '';
-    next.disabled = !quizAnswers.size;
-  }
-  inputs.forEach(input => {
-    input.value = dimensionDraft[input.dataset.dimension] ?? '';
-    input.addEventListener('input', () => {
-      dimensionDraft[input.dataset.dimension] = input.value;
-      updateDimensions();
-    });
-    input.addEventListener('keydown', event => {
-      if (event.key === 'Enter' && !next.disabled && !event.isComposing) {
-        event.preventDefault();
-        next.click();
-      }
-    });
-  });
-  body.querySelector('.wz-size-skip').addEventListener('click', () => {
-    dimensionDraft = {};
-    quizAnswers.size = 'Размеры пока неизвестны, нужен замер';
-    wzGo(1);
-  });
-  updateDimensions();
-}
 
 function renderWizardStep() {
   const body = document.getElementById('wz-body');
@@ -2186,12 +2058,6 @@ function renderWizardStep() {
   if (currentQuestionIndex >= quizQuestions.length) { showFinalLeadForm(); return; }
   updateQuizProgress(currentQuestionIndex);
   const q = quizQuestions[currentQuestionIndex];
-  document.getElementById('wz-nav').style.display = 'flex';
-  document.getElementById('wz-back').disabled = currentQuestionIndex === 0;
-  const next = document.getElementById('wz-next');
-  next.disabled = !quizAnswers[q.key];
-  next.textContent = currentQuestionIndex === quizQuestions.length - 1 ? 'К расчёту →' : 'Далее →';
-  if (q.key === 'size') { renderLayoutSize(body); return; }
   const isShape = q.key === 'shape';
   body.innerHTML = `<div class="wz-q">${q.title}</div><div class="wz-grid${isShape ? ' wz-grid-shape' : ''}" id="wz-grid"></div>`;
   const grid = document.getElementById('wz-grid');
@@ -2209,24 +2075,22 @@ function renderWizardStep() {
     b.onclick = () => selectQuizOption(q.key, opt.text, b);
     grid.appendChild(b);
   });
-
+  document.getElementById('wz-nav').style.display = 'flex';
+  document.getElementById('wz-back').disabled = currentQuestionIndex === 0;
+  const next = document.getElementById('wz-next');
+  next.disabled = !quizAnswers[q.key];
+  next.textContent = currentQuestionIndex === quizQuestions.length - 1 ? 'К расчёту →' : 'Далее →';
 }
 
 function selectQuizOption(key, val, el) {
-  if (key === 'shape' && val !== quizAnswers.shape) {
-    dimensionDraft = {};
-    quizAnswers.size = '';
-  }
   quizAnswers[key] = val;
   document.querySelectorAll('#wz-grid .wz-card').forEach(c => c.classList.remove('sel'));
   if (el) el.classList.add('sel');
   document.getElementById('wz-next').disabled = false;
-  clearTimeout(wizardAdvanceTimer);
-  wizardAdvanceTimer = setTimeout(() => wzGo(1), 320);
+  setTimeout(() => wzGo(1), 320);
 }
 
 function wzGo(dir) {
-  clearTimeout(wizardAdvanceTimer);
   if (dir > 0 && currentQuestionIndex < quizQuestions.length && !quizAnswers[quizQuestions[currentQuestionIndex].key]) return;
   currentQuestionIndex = Math.max(0, Math.min(quizQuestions.length, currentQuestionIndex + dir));
   renderWizardStep();
@@ -2988,7 +2852,6 @@ function openCalcModal() {
   }
 }
 function closeCalcModal() {
-  clearTimeout(wizardAdvanceTimer);
   const m = document.getElementById('calc-modal');
   if (m) { m.classList.remove('open'); document.body.style.overflow = ''; }
 }
