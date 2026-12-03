@@ -741,7 +741,44 @@ footer {
 @media(prefers-reduced-motion:reduce){
   .kitchen-loading,.kitchen-light{animation:none}
 }
-</style></head><body id="top">
+.brand-lockup {
+  position:relative;display:block;width:clamp(138px,17vw,220px);aspect-ratio:805/185;overflow:hidden;
+}
+.brand-lockup img {
+  position:absolute;display:block;max-width:none;width:155.78%;height:auto;left:-29.19%;top:-500%;mix-blend-mode:screen;
+}
+footer .brand-lockup { width:clamp(136px,15vw,184px); }
+.wz-grid-shape { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.wz-grid-shape .wz-card {
+  min-width:0;gap:8px;padding:12px;border-color:#528d80;border-radius:14px;background:#0d1512;
+  color:var(--fg);text-align:center;align-items:stretch;font-size:clamp(15px,2.4vw,20px);
+}
+.wz-grid-shape .wz-card:hover,.wz-grid-shape .wz-card.sel {
+  border-color:#a2e2cf;background:#15251e;transform:none;
+}
+.wz-grid-shape .wz-card:focus-visible { outline:2px solid #a2e2cf;outline-offset:3px; }
+.wz-plan {
+  display:block;width:100%;aspect-ratio:8/5;border-radius:7px;
+  background:#0b100e url('kuhnitoria/layouts-top.webp') no-repeat;
+  background-size:295.385% 315.077%;
+  background-position:var(--plan-x) var(--plan-y);
+  filter:brightness(1.13) saturate(1.1);
+}
+.wz-plan-straight { --plan-x:15.55%;--plan-y:19.60%; }
+.wz-plan-corner { --plan-x:84.45%;--plan-y:19.60%; }
+.wz-plan-u { --plan-x:15.55%;--plan-y:89.27%; }
+.wz-plan-island { --plan-x:84.45%;--plan-y:89.27%; }
+@media(max-width:768px){
+  #calc-modal .quiz-title-row{display:grid;justify-items:start;gap:8px;padding-right:42px}
+}
+#calc-modal .quiz-step-count{color:#a5cdbe;white-space:nowrap}
+@media(max-width:540px){
+  .wz-grid-shape { gap:8px; }
+  .wz-grid-shape .wz-card { padding:8px;gap:5px;border-radius:12px; }
+}
+</style>
+<link rel="stylesheet" href="kuhnitoria/kuhnitoria-u.css">
+</head><body id="top">
 <dialog id="ld" aria-labelledby="video-status" hidden><div>
   <span class="kitchen-diagram" aria-hidden="true">
     <span class="kitchen-shelf"></span>
@@ -755,7 +792,7 @@ footer {
 </div></dialog>
 
 <header>
-  <a class="logo" href="#top">КУХНИ И ШКАФЫ НА ЗАКАЗ<small>ЕВПАТОРИЯ И ВЕСЬ КРЫМ</small></a>
+  <a class="logo" href="#top" aria-label="Кухнитория, к началу страницы"><span class="brand-lockup"><img src="kuhnitoria/approved-proof.webp" width="1254" height="1254" alt="Кухнитория"></span></a>
   <nav>
     <a href="javascript:void(0)" onclick="openCalcModal()">Калькулятор</a>
     <a href="#work">Работы</a>
@@ -1006,7 +1043,7 @@ footer {
   </div>
 </section>
 
-<footer><span>© Кухни и шкафы на заказ</span><span>Евпатория и весь Крым</span></footer>
+<footer><span class="brand-lockup"><img src="kuhnitoria/approved-proof.webp" width="1254" height="1254" alt="Кухнитория"></span><span>Евпатория и весь Крым</span></footer>
 <div id="lb"><img alt=""></div>
 <script>
 // ===== HERO: видео проматывается скроллом =====
@@ -1930,16 +1967,6 @@ function wzSvg(inner) {
 const WZ_WALL = 'stroke-width="3.2" opacity=".45"';
 const WZ_SLAB = '<path d="M8 28l14-12h52l-14 12z"/><path d="M60 28l14-12v9l-14 12"/>';
 const WZ_ICONS = {
-  shape: [
-    // Прямая
-    `<path d="M4 7h72" ${WZ_WALL}/><rect x="8" y="11" width="64" height="15" rx="2"/><path d="M24 11v15M40 11v15M56 11v15"/><rect class="f" x="43" y="14" width="10" height="9" rx="2"/><circle cx="16" cy="18.5" r="3"/><path class="dr" d="M8 38h64M8 34v8M72 34v8"/><text x="40" y="51" text-anchor="middle">ВДОЛЬ СТЕНЫ</text>`,
-    // Г-образная
-    `<path d="M4 52V7h72" ${WZ_WALL}/><path d="M8 11h64v15H23v26H8z"/><path d="M40 11v15M56 11v15M8 37h15M23 26V11"/><rect class="f" x="43" y="14" width="10" height="9" rx="2"/><circle cx="15.5" cy="44" r="3"/>`,
-    // П-образная
-    `<path d="M4 52V7h72v45" ${WZ_WALL}/><path d="M8 11h64v41H57V26H23v26H8z"/><path d="M23 26V11M57 26V11M8 37h15M57 37h15M40 11v15"/><rect class="f" x="27" y="14" width="10" height="9" rx="2"/><circle cx="64.5" cy="44" r="3"/>`,
-    // С островом
-    `<path d="M4 7h72" ${WZ_WALL}/><rect x="8" y="11" width="64" height="13" rx="2"/><path d="M24 11v13M40 11v13M56 11v13"/><rect class="f" x="20" y="33" width="40" height="11" rx="2"/><circle cx="26" cy="50" r="2.4"/><circle cx="40" cy="50" r="2.4"/><circle cx="54" cy="50" r="2.4"/>`
-  ],
   size: [
     `<rect x="27" y="26" width="26" height="14" rx="2"/><path d="M40 26v14"/><path class="dr" d="M27 17h26M27 13v8M53 13v8"/><text x="40" y="11" text-anchor="middle">≤ 2,5 м</text><path d="M14 46h52" opacity=".35"/>`,
     `<rect x="16" y="26" width="48" height="14" rx="2"/><path d="M32 26v14M48 26v14"/><path class="dr" d="M16 17h48M16 13v8M64 13v8"/><text x="40" y="11" text-anchor="middle">2,5–3,5 м</text><path d="M8 46h64" opacity=".35"/>`,
@@ -2020,20 +2047,31 @@ function renderCardLabel(qKey, text) {
   return `<span>${text}</span>`;
 }
 
+const shapeCards = [
+  ['Прямая', 'straight'], ['Угловая', 'corner'],
+  ['П-образная', 'u'], ['С островом', 'island']
+];
+
 function renderWizardStep() {
   const body = document.getElementById('wz-body');
   if (!body) return;
   if (currentQuestionIndex >= quizQuestions.length) { showFinalLeadForm(); return; }
   updateQuizProgress(currentQuestionIndex);
   const q = quizQuestions[currentQuestionIndex];
-  body.innerHTML = `<div class="wz-q">${q.title}</div><div class="wz-grid" id="wz-grid"></div>`;
+  const isShape = q.key === 'shape';
+  body.innerHTML = `<div class="wz-q">${q.title}</div><div class="wz-grid${isShape ? ' wz-grid-shape' : ''}" id="wz-grid"></div>`;
   const grid = document.getElementById('wz-grid');
   const isHw = q.key === 'hardware';
   q.options.forEach((opt, i) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'wz-card' + (isHw ? ' wz-card-hw' : '') + (quizAnswers[q.key] === opt.text ? ' sel' : '');
-    b.innerHTML = `<span class="ic">${wzSvg((WZ_ICONS[q.key] || [])[i] || '')}</span>${renderCardLabel(q.key, opt.text)}`;
+    if (isShape) {
+      const [label, plan] = shapeCards[i];
+      b.innerHTML = `<span>${label}</span><span class="wz-plan wz-plan-${plan}" aria-hidden="true"></span>`;
+    } else {
+      b.innerHTML = `<span class="ic">${wzSvg((WZ_ICONS[q.key] || [])[i] || '')}</span>${renderCardLabel(q.key, opt.text)}`;
+    }
     b.onclick = () => selectQuizOption(q.key, opt.text, b);
     grid.appendChild(b);
   });

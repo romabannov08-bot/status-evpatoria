@@ -1,0 +1,99 @@
+/* Only Cyrillic У and у are replaced. Load after the base font declarations. */
+@font-face {
+  font-family: 'Oswald';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('kuhnitoria-display-u-600.otf') format('opentype');
+  unicode-range: U+0423, U+0443;
+}
+
+@font-face {
+  font-family: 'Oswald';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('kuhnitoria-display-u-700.otf') format('opentype');
+  unicode-range: U+0423, U+0443;
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('kuhnitoria-sans-u-400.otf') format('opentype');
+  unicode-range: U+0423, U+0443;
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('kuhnitoria-sans-u-500.otf') format('opentype');
+  unicode-range: U+0423, U+0443;
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('kuhnitoria-sans-u-600.otf') format('opentype');
+  unicode-range: U+0423, U+0443;
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('kuhnitoria-sans-u-700.otf') format('opentype');
+  unicode-range: U+0423, U+0443;
+}
+
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('kuhnitoria-geometric-u-700.otf') format('opentype');
+  unicode-range: U+0423, U+0443;
+}
+
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('kuhnitoria-geometric-u-800.otf') format('opentype');
+  unicode-range: U+0423, U+0443;
+}
+
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('kuhnitoria-serif-u-500.otf') format('opentype');
+  unicode-range: U+0423, U+0443;
+}
+
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('kuhnitoria-serif-u-600.otf') format('opentype');
+  unicode-range: U+0423, U+0443;
+}
+
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
+  src: url('kuhnitoria-serif-italic-u-500.otf') format('opentype');
+  unicode-range: U+0423, U+0443;
+}
