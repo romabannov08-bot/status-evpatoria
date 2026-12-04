@@ -1,0 +1,205 @@
+[
+  {
+    "id": "p1",
+    "title": "Кухня Мрамор & Беж с островом",
+    "tag": "Кухня · Евпатория",
+    "cat": "k",
+    "hero": "portfolio/p1_hero.jpg",
+    "desc": "Фасады AGT Soft Touch, столешница под мрамор, скрытый профиль Gola",
+    "angles": [
+      "portfolio/p1_ang1.jpg",
+      "portfolio/p1_ang2.jpg",
+      "portfolio/p1_ang3.jpg",
+      "portfolio/p1_ang4.jpg",
+      "portfolio/p1_ang5.jpg",
+      "portfolio/p1_ang6.jpg"
+    ]
+  },
+  {
+    "id": "p2",
+    "title": "Кухня Изумруд & Тёплый Дуб",
+    "tag": "Кухня · Евпатория",
+    "cat": "k",
+    "hero": "portfolio/p2_hero.jpg",
+    "desc": "Матовые фасады цвета хвои, текстура дуба, фурнитура Blum",
+    "angles": [
+      "portfolio/p2_ang1.jpg",
+      "portfolio/p2_ang2.jpg",
+      "portfolio/p2_ang3.jpg",
+      "portfolio/p2_ang4.jpg",
+      "portfolio/p2_ang5.jpg",
+      "portfolio/p2_ang6.jpg"
+    ]
+  },
+  {
+    "id": "p3",
+    "title": "Кухня Кобальт & Графит",
+    "tag": "Кухня · Саки",
+    "cat": "k",
+    "hero": "portfolio/p3_hero.jpg",
+    "desc": "Глубокий синий цвет, подсветка, выдвижные системы",
+    "angles": [
+      "portfolio/p3_ang1.jpg",
+      "portfolio/p3_ang2.jpg",
+      "portfolio/p3_ang3.jpg",
+      "portfolio/p3_ang4.jpg",
+      "portfolio/p3_ang5.jpg",
+      "portfolio/p3_ang6.jpg",
+      "portfolio/p3_ang7.jpg",
+      "portfolio/p3_ang8.jpg"
+    ]
+  },
+  {
+    "id": "p4",
+    "title": "Кухня Сканди & Светлый Глянец",
+    "tag": "Кухня · Сдача клиенту",
+    "cat": "k",
+    "hero": "portfolio/p4_hero.jpg",
+    "desc": "Светлое уютное пространство, личный контроль сборки Юрием",
+    "angles": [
+      "portfolio/p4_ang1.jpg",
+      "portfolio/p4_ang2.jpg",
+      "portfolio/p4_ang3.jpg"
+    ]
+  },
+  {
+    "id": "p5",
+    "title": "Кухня Минимализм & Антрацит",
+    "tag": "Кухня · Симферополь",
+    "cat": "k",
+    "hero": "portfolio/p5_hero.jpg",
+    "desc": "Лаконичные строгие линии, интегрированная мойка, подсветка",
+    "angles": [
+      "portfolio/p5_ang1.jpg",
+      "portfolio/p5_ang2.jpg",
+      "portfolio/p5_ang3.jpg",
+      "portfolio/p5_ang4.jpg",
+      "portfolio/p5_ang5.jpg",
+      "portfolio/p5_ang6.jpg",
+      "portfolio/p5_ang7.jpg",
+      "portfolio/p5_ang8.jpg",
+      "portfolio/p5_ang9.jpg"
+    ]
+  },
+  {
+    "id": "p6",
+    "title": "Кухня Неоклассика с витринами",
+    "tag": "Кухня · ЖК «Евпатория»",
+    "cat": "k",
+    "hero": "portfolio/p6_hero.jpg",
+    "desc": "Изящная фрезеровка фасадов, витрины с тонированным стеклом",
+    "angles": [
+      "portfolio/p6_ang1.jpg",
+      "portfolio/p6_ang2.jpg",
+      "portfolio/p6_ang3.jpg",
+      "portfolio/p6_ang4.jpg",
+      "portfolio/p6_ang5.jpg",
+      "portfolio/p6_ang6.jpg",
+      "portfolio/p6_ang7.jpg",
+      "portfolio/p6_ang8.jpg",
+      "portfolio/p6_ang9.jpg"
+    ]
+  },
+  {
+    "id": "p7",
+    "title": "Угловой гарнитур до потолка",
+    "tag": "Кухня · Новостройка",
+    "cat": "k",
+    "hero": "portfolio/p7_hero.jpg",
+    "desc": "Трехуровневая компоновка, встроенная колонна, выдвижные системы",
+    "angles": [
+      "portfolio/p7_ang1.jpg",
+      "portfolio/p7_ang2.jpg",
+      "portfolio/p7_ang3.jpg",
+      "portfolio/p7_ang4.jpg",
+      "portfolio/p7_ang5.jpg",
+      "portfolio/p7_ang6.jpg",
+      "portfolio/p7_ang7.jpg",
+      "portfolio/p7_ang8.jpg",
+      "portfolio/p7_ang9.jpg",
+      "portfolio/p7_ang10.jpg",
+      "portfolio/p7_ang11.jpg"
+    ]
+  },
+  {
+    "id": "p8",
+    "title": "Встроенные шкафы & Гардеробная",
+    "tag": "Шкафы · Евпатория",
+    "cat": "w",
+    "hero": "portfolio/p8_hero.jpg",
+    "desc": "Индивидуальная система хранения, выдвижные секции, подсветка",
+    "angles": [
+      "portfolio/p8_ang1.jpg",
+      "portfolio/p8_ang2.jpg",
+      "portfolio/p8_ang3.jpg",
+      "portfolio/p8_ang4.jpg",
+      "portfolio/p8_ang5.jpg",
+      "portfolio/p8_ang6.jpg",
+      "portfolio/p8_ang7.jpg",
+      "portfolio/p8_ang8.jpg"
+    ]
+  },
+  {
+    "id": "p9",
+    "title": "Кухня Рифленый Фасад & Мрамор",
+    "tag": "Кухня · Евпатория",
+    "cat": "k",
+    "hero": "portfolio/p9_hero.jpg",
+    "desc": "Трендовые рифленые фасады, мраморный фартук, фурнитура Blum",
+    "angles": [
+      "portfolio/p9_ang1.jpg",
+      "portfolio/p9_ang2.jpg",
+      "portfolio/p9_ang3.jpg",
+      "portfolio/p9_ang4.jpg",
+      "portfolio/p9_ang5.jpg",
+      "portfolio/p9_ang6.jpg",
+      "portfolio/p9_ang7.jpg"
+    ]
+  },
+  {
+    "id": "p10",
+    "title": "Премиум-кухня Графит & Остров",
+    "tag": "Кухня · Симферополь",
+    "cat": "k",
+    "hero": "portfolio/p10_hero.jpg",
+    "desc": "Просторная кухня с большим островом, встроенная техника, круговая подсветка",
+    "angles": [
+      "portfolio/p10_ang1.jpg",
+      "portfolio/p10_ang2.jpg",
+      "portfolio/p10_ang3.jpg",
+      "portfolio/p10_ang4.jpg",
+      "portfolio/p10_ang5.jpg"
+    ]
+  },
+  {
+    "id": "p11",
+    "title": "Кухня Оливковый & Серый Мрамор",
+    "tag": "Кухня · Саки",
+    "cat": "k",
+    "hero": "portfolio/p11_hero.jpg",
+    "desc": "Стильный матовый оттенок хвои, каменная столешница, скрытый монтаж",
+    "angles": [
+      "portfolio/p11_ang1.jpg",
+      "portfolio/p11_ang2.jpg",
+      "portfolio/p11_ang3.jpg",
+      "portfolio/p11_ang4.jpg"
+    ]
+  },
+  {
+    "id": "p12",
+    "title": "Мебель для спальни, ТВ-зона & Шкафы",
+    "tag": "Мебель & Шкафы · Евпатория",
+    "cat": "w",
+    "hero": "portfolio/p12_hero.jpg",
+    "desc": "Парящая ТВ-консоль с рейками, встроенный шкаф с подсветкой, туалетный столик",
+    "angles": [
+      "portfolio/p12_ang1.jpg",
+      "portfolio/p12_ang2.jpg",
+      "portfolio/p12_ang3.jpg",
+      "portfolio/p12_ang4.jpg",
+      "portfolio/p12_ang5.jpg",
+      "portfolio/p12_ang6.jpg",
+      "portfolio/p12_ang7.jpg"
+    ]
+  }
+]
