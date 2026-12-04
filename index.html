@@ -752,6 +752,9 @@ footer .brand-lockup { width:clamp(136px,15vw,184px); }
   #calc-modal .quiz-title-row{display:grid;justify-items:start;gap:8px;padding-right:42px}
 }
 #calc-modal .quiz-step-count{color:#a5cdbe;white-space:nowrap}
+.wz-card .ic .wz-layout-outline { fill:color-mix(in srgb,var(--ac) 24%,transparent); }
+.wz-card .ic .wz-layout-marker circle { fill:#96c8ba;stroke:none; }
+.wz-card .ic .wz-layout-marker text { fill:#101d19;font-size:7.5px;font-weight:700;letter-spacing:0; }
 </style>
 <link rel="stylesheet" href="kuhnitoria/kuhnitoria-u.css">
 </head><body id="top">
@@ -1869,10 +1872,10 @@ const quizQuestions = [
     key: 'shape',
     title: 'Какая у вас планировка кухни?',
     options: [
-      { text: 'Прямая кухня' },
-      { text: 'Г-образная (угловая)' },
+      { text: 'Прямая кухня', label: 'Прямая' },
+      { text: 'Г-образная (угловая)', label: 'Угловая' },
       { text: 'П-образная' },
-      { text: 'С островом / барной стойкой' }
+      { text: 'С островом / барной стойкой', label: 'С островом' }
     ]
   },
   {
@@ -1940,18 +1943,24 @@ function wzSvg(inner) {
   if (inner && inner.trim().startsWith('<svg')) return inner;
   return `<svg viewBox="0 0 80 56" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
 }
-const WZ_WALL = 'stroke-width="3.2" opacity=".45"';
+const WZ_LAYOUT_SINK = '<rect x="11" y="12" width="12" height="9" rx="1.5"/><path d="M17 10v4"/><circle cx="17" cy="17.5" r="1.2"/>';
+const WZ_LAYOUT_CORNER = 'M6 9H74V48H59V24H6Z';
+function wzLayoutHob(x, y) {
+  return `<g transform="translate(${x} ${y})"><rect width="12" height="10" rx="1.5"/><path d="M3.3 2.8h.1m5.2 0h.1m-5.4 4.4h.1m5.2 0h.1" stroke-width="2.2"/></g>`;
+}
+function wzLayoutMarker(letter, x, y) {
+  return `<g class="wz-layout-marker" transform="translate(${x} ${y})"><circle r="5.6"/><text text-anchor="middle" dominant-baseline="central">${letter}</text></g>`;
+}
+function wzLayoutPlan(outline, markers, hobX, hobY) {
+  return `<path class="wz-layout-outline" d="${outline}"/>${WZ_LAYOUT_SINK}${wzLayoutHob(hobX, hobY)}${markers.map(([letter, x, y]) => wzLayoutMarker(letter, x, y)).join('')}`;
+}
 const WZ_SLAB = '<path d="M8 28l14-12h52l-14 12z"/><path d="M60 28l14-12v9l-14 12"/>';
 const WZ_ICONS = {
   shape: [
-    // Прямая
-    `<path d="M4 7h72" ${WZ_WALL}/><rect x="8" y="11" width="64" height="15" rx="2"/><path d="M24 11v15M40 11v15M56 11v15"/><rect class="f" x="43" y="14" width="10" height="9" rx="2"/><circle cx="16" cy="18.5" r="3"/><path class="dr" d="M8 38h64M8 34v8M72 34v8"/><text x="40" y="51" text-anchor="middle">ВДОЛЬ СТЕНЫ</text>`,
-    // Г-образная
-    `<path d="M4 52V7h72" ${WZ_WALL}/><path d="M8 11h64v15H23v26H8z"/><path d="M40 11v15M56 11v15M8 37h15M23 26V11"/><rect class="f" x="43" y="14" width="10" height="9" rx="2"/><circle cx="15.5" cy="44" r="3"/>`,
-    // П-образная
-    `<path d="M4 52V7h72v45" ${WZ_WALL}/><path d="M8 11h64v41H57V26H23v26H8z"/><path d="M23 26V11M57 26V11M8 37h15M57 37h15M40 11v15"/><rect class="f" x="27" y="14" width="10" height="9" rx="2"/><circle cx="64.5" cy="44" r="3"/>`,
-    // С островом
-    `<path d="M4 7h72" ${WZ_WALL}/><rect x="8" y="11" width="64" height="13" rx="2"/><path d="M24 11v13M40 11v13M56 11v13"/><rect class="f" x="20" y="33" width="40" height="11" rx="2"/><circle cx="26" cy="50" r="2.4"/><circle cx="40" cy="50" r="2.4"/><circle cx="54" cy="50" r="2.4"/>`
+    wzLayoutPlan('M6 9H74V24H6Z', [['A', 40, 16.5]], 55, 11.5),
+    wzLayoutPlan(WZ_LAYOUT_CORNER, [['A', 40, 16.5], ['B', 66.5, 35]], 55, 11.5),
+    wzLayoutPlan('M6 9H74V48H59V24H21V48H6Z', [['A', 40, 16.5], ['B', 66.5, 35], ['C', 13.5, 35]], 55, 11.5),
+    wzLayoutPlan(WZ_LAYOUT_CORNER + ' M7 33H32V48H7Z', [['A', 40, 16.5], ['B', 66.5, 35]], 13.5, 35.5)
   ],
   size: [
     `<rect x="27" y="26" width="26" height="14" rx="2"/><path d="M40 26v14"/><path class="dr" d="M27 17h26M27 13v8M53 13v8"/><text x="40" y="11" text-anchor="middle">≤ 2,5 м</text><path d="M14 46h52" opacity=".35"/>`,
@@ -2046,7 +2055,7 @@ function renderWizardStep() {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'wz-card' + (isHw ? ' wz-card-hw' : '') + (quizAnswers[q.key] === opt.text ? ' sel' : '');
-    b.innerHTML = `<span class="ic">${wzSvg((WZ_ICONS[q.key] || [])[i] || '')}</span>${renderCardLabel(q.key, opt.text)}`;
+    b.innerHTML = `<span class="ic">${wzSvg((WZ_ICONS[q.key] || [])[i] || '')}</span>${renderCardLabel(q.key, opt.label ?? opt.text)}`;
     b.onclick = () => selectQuizOption(q.key, opt.text, b);
     grid.appendChild(b);
   });
